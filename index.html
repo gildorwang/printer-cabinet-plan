@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#20252b">
+<title>Printer cabinet: X2D + P2S, interactive plan</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #fff; --line: #e2e0da; --text: #1f2328; --mute: #66707a;
+    --accent: #1f6feb; --ok: #1a7f37; --bad: #c62828; --amber: #b26a00; --amberbg: #fff4dd;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); display: grid; grid-template-rows: 52px 1fr; height: 100vh; height: 100dvh; -webkit-text-size-adjust: 100%; }
+  header { display: flex; align-items: center; gap: 14px; padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); background: #20252b; color: #fff; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 650; white-space: nowrap; }
+  header h1 span { color: #9fb0c0; font-weight: 400; }
+  .seg { display: inline-flex; border: 1px solid #56616c; border-radius: 8px; overflow: hidden; }
+  .seg button { background: transparent; color: #d4dbe2; border: 0; padding: 6px 12px; cursor: pointer; font: inherit; }
+  .seg button.on { background: #3b82f6; color: #fff; }
+  .status { border: 0; border-radius: 999px; padding: 5px 12px; font: inherit; font-weight: 650; cursor: pointer; }
+  .status.ok { background: #d8f3df; color: #0f5d28; }
+  .status.bad { background: #ffd9d9; color: #8e1b1b; }
+  header { overflow: hidden; }
+  .seg button, .status, header button.plain { white-space: nowrap; }
+  header .sp { flex: 1; }
+  header button.plain { background: #2f363d; color: #fff; border: 1px solid #56616c; border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; }
+  .only-narrow { display: none; }
+  .short, .sm { display: none; }
+  button { touch-action: manipulation; }
+  #stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  main { display: grid; grid-template-columns: 318px minmax(0, 1fr) 390px; min-height: 0; }
+  aside { background: var(--panel); overflow-y: auto; min-height: 0; padding: 10px 14px 24px; }
+  #left { border-right: 1px solid var(--line); }
+  #right { border-left: 1px solid var(--line); }
+  #stage { position: relative; min-width: 0; min-height: 0; }
+  #view { position: absolute; inset: 0; }
+  #view canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  #tip { position: absolute; display: none; max-width: 260px; background: rgba(20, 24, 28, .92); color: #fff; padding: 6px 9px; border-radius: 6px; pointer-events: none; font-size: 12px; z-index: 3; }
+  #hud { position: absolute; left: 12px; top: 10px; background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; max-width: 70%; z-index: 2; pointer-events: none; }
+  #viewbar { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 10px; padding: 5px; z-index: 2; flex-wrap: wrap; justify-content: center; }
+  #viewbar button, .chip, .btns button, .quick button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 9px; cursor: pointer; font: inherit; }
+  #viewbar button:hover, .chip:hover, .btns button:hover, .quick button:hover { border-color: var(--accent); color: var(--accent); }
+  #viewbar label { display: flex; align-items: center; gap: 4px; padding: 0 6px; color: var(--mute); }
+  #hint { position: absolute; left: 12px; bottom: 12px; color: var(--mute); font-size: 12px; max-width: 24%; z-index: 1; pointer-events: none; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin: 14px 0 6px; }
+  h3 { font-size: 13px; margin: 12px 0 6px; }
+  .grp { margin-bottom: 8px; }
+  .small { color: var(--mute); font-size: 12px; margin: 4px 0; }
+  .srow { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; margin: 5px 0; }
+  .srow .lbl { color: var(--text); }
+  .srow output { color: var(--mute); font-variant-numeric: tabular-nums; text-align: right; }
+  .srow input { grid-column: 1 / -1; width: 100%; margin: 2px 0 0; }
+  .srow.changed .lbl { color: var(--amber); font-weight: 650; }
+  .srow.changed output { color: var(--amber); }
+  .chips, .quick { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .chk { display: flex; align-items: center; gap: 7px; margin: 5px 0; }
+  .sel { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; margin: 6px 0; }
+  select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .warn { display: none; background: #ffe3e3; color: #8e1b1b; border-radius: 6px; padding: 6px 8px; margin: 6px 0; }
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 0 -14px 8px; padding: 0 14px; position: sticky; top: -10px; background: var(--panel); z-index: 2; }
+  .tabs button { border: 0; background: transparent; padding: 9px 12px; cursor: pointer; font: inherit; color: var(--mute); border-bottom: 2px solid transparent; }
+  .tabs button.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 650; }
+  .row { display: grid; grid-template-columns: 18px 1fr auto; gap: 0 6px; padding: 5px 6px; border-radius: 6px; align-items: baseline; }
+  .row .nm { grid-column: 2; }
+  .row .vals { grid-column: 2; color: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .row .mg { grid-column: 3; grid-row: 1 / span 2; align-self: center; font-variant-numeric: tabular-nums; font-weight: 650; }
+  .row .ico { grid-row: 1 / span 2; align-self: center; font-weight: 800; }
+  .row.pass .ico, .row.pass .mg { color: var(--ok); }
+  .row.fail { background: #fdecec; }
+  .row.fail .ico, .row.fail .mg { color: var(--bad); }
+  .row.na { opacity: .45; }
+  .goodnote { color: var(--ok); }
+  .tbl { width: 100%; border-collapse: collapse; margin: 4px 0 8px; }
+  .tbl th { text-align: left; font-size: 12px; color: var(--mute); font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  .tbl td { padding: 5px 6px; border-bottom: 1px solid #efede8; vertical-align: top; }
+  .tbl .num { font-variant-numeric: tabular-nums; }
+  .bar { position: relative; height: 6px; background: #ececea; border-radius: 3px; margin-top: 3px; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+  .bar i.ok { background: #5aa469; } .bar i.bad { background: #d94141; }
+  .bar b { position: absolute; top: -3px; width: 2px; height: 12px; background: #1f2328; }
+  .badtxt { color: var(--bad); } .oktxt { color: var(--ok); }
+  tr.live td { background: #f3f7ff; }
+  .cut .note { color: var(--mute); font-size: 11px; }
+  .cut .nw { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tr.chg td { background: var(--amberbg); }
+  .sheets { background: #f3f7ff; border-radius: 8px; padding: 8px 10px; margin: 4px 0 8px; }
+  .btns { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+  .fatal { padding: 20px; color: var(--bad); font-weight: 700; }
+  ul.small { padding-left: 18px; }
+  @media (max-width: 1100px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    aside { position: fixed; top: 52px; bottom: 0; width: min(92vw, 400px); z-index: 10; box-shadow: 0 0 24px rgba(0,0,0,.25); transition: transform .2s; }
+    #left { left: 0; transform: translateX(-105%); }
+    #right { right: 0; transform: translateX(105%); }
+    body.showL #left, body.showR #right { transform: none; }
+    .only-narrow { display: inline-block; }
+    #hint { display: none; }
+    header h1 span { display: none; }
+  }
+  @media (max-width: 820px), (max-height: 520px) {
+    header { gap: 6px; padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); }
+    header h1, .lg, #reset { display: none; }
+    .short, .sm { display: inline; }
+    .seg button, .status, header button.plain { white-space: nowrap; padding: 5px 8px; }
+    #hud { font-size: 11px; max-width: calc(100% - 24px); padding: 4px 8px; }
+    #viewbar { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); transform: none; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; -webkit-overflow-scrolling: touch; }
+    #viewbar button, #viewbar label { white-space: nowrap; flex: 0 0 auto; }
+    #viewbar button { padding: 7px 11px; }
+    .srow input[type=range] { height: 28px; }
+    .quick button, .chip { padding: 7px 10px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <button class="plain only-narrow" id="togL">Controls</button>
+  <h1>Printer cabinet <span id="title2">X2D + P2S today</span></h1>
+  <div class="seg" role="group" aria-label="Setup">
+    <button class="on" data-mode="p2s"><span class="lg">Today: X2D + P2S</span><span class="short">P2S</span></button>
+    <button data-mode="p3c"><span class="lg">Later: X2D + P3C</span><span class="short">P3C</span></button>
+  </div>
+  <button class="status ok" id="status" title="Open the fit checks">…</button>
+  <span class="sp"></span>
+  <button class="plain" id="reset" title="Put every dimension back to the plan">Reset dimensions</button>
+  <button class="plain only-narrow" id="togR">Checks</button>
+</header>
+<main>
+  <aside id="left">
+    <h2>Open and close</h2>
+    <p class="small only-narrow">Tip: tap a door, drawer, tray or the top flap in the 3D view to open it. Drag to orbit, pinch to zoom, two fingers to pan. Close this panel by tapping Controls again or the 3D view.</p>
+    <div class="quick">
+      <button id="p-close">Close all</button>
+      <button id="p-open">Open doors</button>
+      <button id="p-fil">Load filament (flip)</button>
+      <button id="p-p2s">Left printer</button>
+      <button id="p-x2d">X2D</button>
+      <button id="p-dry">Dry box</button>
+      <button id="p-both">Flip drawer + X2D out</button>
+    </div>
+    <div id="moves"></div>
+    <div class="warn" id="flipwarn">Never flip inside the cabinet. It needs 28" of height and the space is about 25½". Pull the drawer out first.</div>
+    <h2>View</h2>
+    <div id="opts"></div>
+    <h2>Dimensions</h2>
+    <button class="plain only-narrow" id="reset2" style="margin:2px 0 6px;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit">Reset dimensions to the plan</button>
+    <p class="small">Drag a slider and the 3D model, checks, tube lengths and cut list all update. Amber means changed from the plan. Double-click a label to reset it.</p>
+    <div id="dims"></div>
+  </aside>
+  <section id="stage">
+    <div id="view"></div>
+    <div id="hud"></div>
+    <div id="tip"></div>
+    <div id="hint">Drag to orbit, scroll or pinch to zoom, right-drag or two-finger drag to pan. Tap a door, drawer, tray or the top flap to open it.</div>
+    <div id="viewbar">
+      <button data-view="iso">3/4 view</button>
+      <button data-view="front">Front</button>
+      <button data-view="left">Left</button>
+      <button data-view="right">Right</button>
+      <button data-view="top">Top</button>
+      <button data-view="section">Side section</button>
+      <label><input type="checkbox" id="spin"> Turntable</label>
+    </div>
+  </section>
+  <aside id="right">
+    <div class="tabs">
+      <button id="tab-checks" class="on">Fit checks</button>
+      <button id="tab-tubes">Tubes</button>
+      <button id="tab-cuts">Cut list</button>
+      <button id="tab-about">About</button>
+    </div>
+    <div id="pane-checks"></div>
+    <div id="pane-tubes" style="display:none"></div>
+    <div id="pane-cuts" style="display:none"></div>
+    <div id="pane-about" style="display:none">
+      <h3>What this is</h3>
+      <p>An interactive version of the plan in the PDF. Every number comes from <code>source/generate_drawings.py</code>, which writes <code>plan_data.js</code>. The page recomputes the geometry, the fit checks, the filament tubes and the cut list in JavaScript. <code>node test_model.mjs</code> compares those results with the Python ones       (25 fit checks, 3 tube states, 36 cut rows and the sheet count).</p>
+      <h3>What it does not do</h3>
+      <ul class="small">
+        <li>The flip is schematic: the top AMS tilts back about a rear hinge. The red box is your measured 28" × 18" space, and that is what the checks use.</li>
+              <li>The top flap and its lift arms are schematic too. The checks use Blum's published limits for the AVENTOS HK-XS (KH 240–600 mm, power factor 400–2,000 for a pair of 20K1101); confirm the exact parts in Blum's Product Configurator.</li>
+        <li>Connector positions, the X2D purge chute and the P3C lid hinge are assumptions from the plan. Measure the real machines.</li>
+        <li>The stability and slide-load notes in the PDF still apply. Anchor the cabinet to studs.</li>
+        <li>Sliders change the geometry the plan computes. They do not redraw the PDF. To make a change permanent, edit the numbers in <code>generate_drawings.py</code> and rebuild.</li>
+      </ul>
+      <h3>Rebuilding</h3>
+      <p class="small">The page works offline from <code>index.html</code>. To change the code, edit the files in <code>src/</code> and run <code>build.ps1</code>.</p>
+    </div>
+  </aside>
+</main>
+<script src="plan_data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
