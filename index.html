@@ -88,7 +88,28 @@
   .cut .nw { white-space: nowrap; font-variant-numeric: tabular-nums; }
   tr.chg td { background: var(--amberbg); }
   .sheets { background: #f3f7ff; border-radius: 8px; padding: 8px 10px; margin: 4px 0 8px; }
-  .btns { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+  .btns { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 6px 0; }
+  .btns button, .sv-card button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; }
+  .btns button:hover, .sv-card button:hover { border-color: var(--accent); color: var(--accent); }
+  .cutinfo { background: #fffbe8; border: 1px solid #efe3a8; border-radius: 6px; padding: 6px 9px; margin: 6px 0; font-size: 12px; min-height: 2.9em; }
+  .cutinfo b { font-size: 13px; }
+  #pane-cuts .cutinfo:not(.idle) { position: sticky; top: 38px; z-index: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+  .sheetgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 6px 0 12px; }
+  .sheetcard { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: #fff; }
+  .sheetcard figcaption { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--mute); margin-top: 4px; }
+  .sheetcard figcaption button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 8px; cursor: pointer; font: inherit; color: var(--accent); }
+  svg.sheet { display: block; width: 100%; height: auto; aspect-ratio: 1 / 2; cursor: pointer; }
+  svg.sheet .pt.hl rect { fill: #7fb2ff; }
+  tr.hl td { background: #dbe9ff !important; }
+  .tbl tr[data-id] { cursor: pointer; }
+  #sheetview { position: fixed; inset: 0; z-index: 30; background: rgba(15, 18, 22, .62); display: flex; align-items: center; justify-content: center; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+  #sheetview[hidden] { display: none; }
+  .sv-card { background: #fff; border-radius: 12px; padding: 10px 12px; max-width: min(96vw, 560px); max-height: 100%; display: flex; flex-direction: column; gap: 6px; }
+  .sv-head { display: flex; align-items: center; gap: 8px; }
+  .sv-head b { flex: 1; text-align: center; font-size: 13px; }
+  #sv-body { display: flex; justify-content: center; min-height: 0; }
+  #sv-body svg.sheet { height: calc(100dvh - 190px); height: calc(100vh - 190px); width: auto; max-width: 100%; }
+  @supports (height: 100dvh) { #sv-body svg.sheet { height: calc(100dvh - 190px); } }
   .fatal { padding: 20px; color: var(--bad); font-weight: 700; }
   ul.small { padding-left: 18px; }
   @media (max-width: 1100px) {
@@ -191,6 +212,13 @@
     </div>
   </aside>
 </main>
+<div id="sheetview" hidden role="dialog" aria-label="Plywood sheet layout">
+  <div class="sv-card">
+    <div class="sv-head"><button id="sv-prev" aria-label="Previous sheet">‹</button><b id="sv-title"></b><button id="sv-next" aria-label="Next sheet">›</button><button id="sv-x" aria-label="Close">✕</button></div>
+    <div id="sv-body"></div>
+    <div class="cutinfo"></div>
+  </div>
+</div>
 <script src="plan_data.js"></script>
 <script src="app.js"></script>
 </body>
