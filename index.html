@@ -40,7 +40,8 @@
   #view { position: absolute; inset: 0; }
   #view canvas { width: 100%; height: 100%; display: block; touch-action: none; }
   #tip { position: absolute; display: none; max-width: 260px; background: rgba(20, 24, 28, .92); color: #fff; padding: 6px 9px; border-radius: 6px; pointer-events: none; font-size: 12px; z-index: 3; }
-  #hud { position: absolute; left: 12px; top: 10px; background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; max-width: 70%; z-index: 2; pointer-events: none; }
+  #topleft { position: absolute; left: 12px; top: 10px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: calc(100% - 24px); pointer-events: none; }
+  #hud { background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; max-width: 100%; }
   #viewbar { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 10px; padding: 5px; z-index: 2; flex-wrap: wrap; justify-content: center; }
   #viewbar button, .chip, .btns button, .quick button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 9px; cursor: pointer; font: inherit; }
   #viewbar button:hover, .chip:hover, .btns button:hover, .quick button:hover { border-color: var(--accent); color: var(--accent); }
@@ -84,24 +85,63 @@
   .bar b { position: absolute; top: -3px; width: 2px; height: 12px; background: #1f2328; }
   .badtxt { color: var(--bad); } .oktxt { color: var(--ok); }
   tr.live td { background: #f3f7ff; }
-  .cut .note { color: var(--mute); font-size: 11px; }
+  .cut .note { color: var(--mute); font-size: 11px; display: none; }
+  .cs-list.notes .cut .note { display: block; }
   .cut .nw { white-space: nowrap; font-variant-numeric: tabular-nums; }
   tr.chg td { background: var(--amberbg); }
-  .sheets { background: #f3f7ff; border-radius: 8px; padding: 8px 10px; margin: 4px 0 8px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; background: var(--amberbg); border: 1px solid #e8c777; border-radius: 2px; vertical-align: -1px; }
+  .sheets { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; background: #f3f7ff; border-radius: 8px; padding: 6px 10px; margin: 2px 0 6px; }
+  .cnt b { font-size: 14px; }
   .btns { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 6px 0; }
   .btns button, .sv-card button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; }
   .btns button:hover, .sv-card button:hover { border-color: var(--accent); color: var(--accent); }
-  .cutinfo { background: #fffbe8; border: 1px solid #efe3a8; border-radius: 6px; padding: 6px 9px; margin: 6px 0; font-size: 12px; min-height: 2.9em; }
+  .cutinfo { background: #fffbe8; border: 1px solid #efe3a8; border-radius: 6px; padding: 6px 9px; margin: 6px 0; font-size: 12px; min-height: 3.1em; max-height: 7.5em; overflow-y: auto; }
   .cutinfo b { font-size: 13px; }
-  #pane-cuts .cutinfo:not(.idle) { position: sticky; top: 38px; z-index: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
-  .sheetgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 6px 0 12px; }
-  .sheetcard { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: #fff; }
-  .sheetcard figcaption { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--mute); margin-top: 4px; }
-  .sheetcard figcaption button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 8px; cursor: pointer; font: inherit; color: var(--accent); }
+  .cutinfo .note { color: var(--mute); font-size: 11px; }
+
+  /* Cut list tab: sheets and list side by side (wide) or one above the other (narrow), each in its own scroll box */
+  :root { --stripH: clamp(110px, calc(30vh - 40px), 300px); }
+  @supports (height: 100dvh) { :root { --stripH: clamp(110px, calc(30dvh - 40px), 300px); } }
+  #pane-cuts { display: flex; flex-direction: column; min-height: 0; }
+  .cutsplit { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .cs-sheets { display: flex; gap: 8px; overflow-x: auto; padding: 0 0 4px; -webkit-overflow-scrolling: touch; }
+  .cs-sheets .sg { display: none; }
+  .sheetcard { flex: 0 0 auto; width: calc(var(--stripH) / 2 + 14px); margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: #fff; }
+  .sheetcard.hit { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(31, 111, 235, .25); }
+  .sheetcard figcaption { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 11px; color: var(--mute); margin-top: 4px; white-space: nowrap; }
+  .sheetcard figcaption button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 0 6px; cursor: pointer; font: inherit; line-height: 1.5; color: var(--accent); }
   svg.sheet { display: block; width: 100%; height: auto; aspect-ratio: 1 / 2; cursor: pointer; }
   svg.sheet .pt.hl rect { fill: #7fb2ff; }
+  .cs-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 14px; position: sticky; top: 0; z-index: 1; background: var(--panel); padding: 2px 0; }
+  .cs-head h3 { margin: 2px 0; }
+  .cs-head label { display: inline-flex; align-items: center; gap: 4px; }
   tr.hl td { background: #dbe9ff !important; }
   .tbl tr[data-id] { cursor: pointer; }
+  #hlchip { display: flex; align-items: center; gap: 8px; max-width: 100%; background: #1f6feb; color: #fff; border-radius: 999px; padding: 3px 4px 3px 12px; font-size: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); pointer-events: auto; }
+  #hlchip[hidden] { display: none; }
+  #hlchip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #hlchip button { flex: 0 0 auto; border: 0; background: rgba(255, 255, 255, .24); color: #fff; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font: inherit; line-height: 1; padding: 0; }
+  @media (min-height: 521px) {
+    body.cutsmode #right { display: flex; flex-direction: column; overflow: hidden; }
+    body.cutsmode #right .tabs { position: static; flex: 0 0 auto; }
+    body.cutsmode #pane-cuts { flex: 1 1 0; }
+    body.cutsmode .cs-top { flex: 0 0 auto; }
+    body.cutsmode .cutsplit { flex: 1 1 0; }
+    body.cutsmode .cs-sheets { flex: 0 0 auto; }
+    body.cutsmode .cs-list { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+  }
+  @media (min-width: 1101px) {
+    body.cutsmode main { grid-template-columns: 318px minmax(0, 1fr) clamp(390px, 48vw, 820px); }
+  }
+  @media (max-width: 1100px) {
+    body.cutsmode #right { width: min(96vw, 540px); }
+  }
+  @media (min-width: 1360px) and (min-height: 521px) {
+    body.cutsmode .cutsplit { flex-direction: row; }
+    body.cutsmode .cs-sheets { flex: 0 0 48%; flex-wrap: wrap; align-content: flex-start; overflow-x: hidden; overflow-y: auto; padding: 0 4px 4px 0; }
+    body.cutsmode .cs-sheets .sg { display: block; flex: 0 0 100%; margin: 2px 0 0; }
+    body.cutsmode .sheetcard { flex: 0 0 calc(50% - 4px); width: auto; }
+  }
   #sheetview { position: fixed; inset: 0; z-index: 30; background: rgba(15, 18, 22, .62); display: flex; align-items: center; justify-content: center; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
   #sheetview[hidden] { display: none; }
   .sv-card { background: #fff; border-radius: 12px; padding: 10px 12px; max-width: min(96vw, 560px); max-height: 100%; display: flex; flex-direction: column; gap: 6px; }
@@ -173,7 +213,7 @@
   </aside>
   <section id="stage">
     <div id="view"></div>
-    <div id="hud"></div>
+    <div id="topleft"><div id="hud"></div><div id="hlchip" hidden></div></div>
     <div id="tip"></div>
     <div id="hint">Drag to orbit, scroll or pinch to zoom, right-drag or two-finger drag to pan. Tap a door, drawer, tray or the top flap to open it.</div>
     <div id="viewbar">
@@ -199,6 +239,7 @@
     <div id="pane-about" style="display:none">
       <h3>What this is</h3>
       <p>An interactive version of the plan in the PDF. Every number comes from <code>source/generate_drawings.py</code>, which writes <code>plan_data.js</code>. The page recomputes the geometry, the fit checks, the filament tubes and the cut list in JavaScript. <code>node test_model.mjs</code> compares those results with the Python ones       (25 fit checks, 3 tube states, 36 cut rows and the sheet count).</p>
+      <p>In the Cut list tab, pick a part in a sheet or in the list and it lights up in the other and in the 3D model. Tap the blue chip on the 3D view, or press Esc, to clear it.</p>
       <h3>What it does not do</h3>
       <ul class="small">
         <li>The flip is schematic: the top AMS tilts back about a rear hinge. The red box is your measured 28" × 18" space, and that is what the checks use.</li>
